@@ -9,6 +9,7 @@ import { cpSync, mkdirSync, rmSync, readdirSync, statSync, readFileSync, writeFi
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROUTES } from "./site-routes.mjs";
+import { accountConfigFromEnv } from "../src/account-config.mjs";
 import { ensureRuntimePatches } from "./patch/ensure-runtime.mjs";
 import { writeSeoFiles } from "./site-seo.mjs";
 import { analyticsBuildConfig } from "./analytics-config.mjs";
@@ -42,6 +43,8 @@ for (const [prefix, dir] of ROUTES) {
     },
   });
 }
+
+writeFileSync(join(DIST, "app/account-config.mjs"), `export const ACCOUNT_CONFIG = Object.freeze(${JSON.stringify(accountConfigFromEnv(process.env))});\n`);
 
 writeSeoFiles(DIST);
 writeFileSync(join(DIST, "app/analytics-config.mjs"), `export const ANALYTICS_CONFIG = Object.freeze(${JSON.stringify(analytics, null, 2)});\n`);
